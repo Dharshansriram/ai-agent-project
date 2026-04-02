@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Prompt Interface</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #e2e8f0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 800px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.header h1 {
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.header p {
+    font-size: 14px;
+    color: #94a3b8;
+}
+
+textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 15px;
+    border-radius: 12px;
+    border: none;
+    outline: none;
+    resize: none;
+    font-size: 15px;
+    background: rgba(255,255,255,0.08);
+    color: white;
+    margin-bottom: 15px;
+}
+
+textarea::placeholder {
+    color: #94a3b8;
+}
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+button {
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    border: none;
+    padding: 12px 20px;
+    border-radius: 10px;
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(99,102,241,0.4);
+}
+
+.response-box {
+    margin-top: 20px;
+    background: rgba(0,0,0,0.4);
+    padding: 15px;
+    border-radius: 12px;
+    max-height: 300px;
+    overflow-y: auto;
+    display: none;
+}
+
+.response-box.loading {
+    opacity: 0.6;
+}
+
+.error {
+    color: #f87171;
+}
+
+.footer {
+    margin-top: 15px;
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🤖 AI Assistant</h1>
+        <p>Ask anything. Get instant answers.</p>
+    </div>
+
+    <form id="agentForm">
+        <textarea id="prompt" placeholder="Type your prompt here..."></textarea>
+        
+        <div class="actions">
+            <span id="status"></span>
+            <button type="submit">Send 🚀</button>
+        </div>
+    </form>
+
+    <div id="response" class="response-box"></div>
+
+    <div class="footer">
+        Built with ❤️ | Modern AI UI
+    </div>
+
+</div>
+
+<script>
+const form = document.getElementById('agentForm');
+const promptInput = document.getElementById('prompt');
+const responseDiv = document.getElementById('response');
+const status = document.getElementById('status');
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const prompt = promptInput.value.trim();
+    if (!prompt) return;
+
+    responseDiv.style.display = 'block';
+    responseDiv.className = 'response-box loading';
+    responseDiv.textContent = 'Thinking... 🤔';
+    status.textContent = 'Sending...';
+
+    try {
+        const response = await fetch('/agent', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            responseDiv.className = 'response-box';
+            responseDiv.textContent = data.response;
+            status.textContent = 'Done ✅';
+        } else {
+            responseDiv.className = 'response-box error';
+            responseDiv.textContent = 'Error: ' + (data.detail || 'Unknown error');
+            status.textContent = 'Failed ❌';
+        }
+
+    } catch (error) {
+        responseDiv.className = 'response-box error';
+        responseDiv.textContent = 'Error: ' + error.message;
+        status.textContent = 'Error ❌';
+    }
+});
+</script>
+
+</body>
+</html>
